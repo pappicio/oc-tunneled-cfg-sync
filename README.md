@@ -35,6 +35,20 @@ and a write prepared for the other machine is refused.
 How to use the page: [manual of oc-cfg-sync](https://github.com/pappicio/oc-cfg-sync#quick-start) (quick start, compare view, own
 settings in `my-printer.cfg`, backups, config check, rules).
 
+## Read-only: different on purpose
+
+Some macros must differ between SoC and SBC: `[gcode_macro _OC_FIRST_SETUP]`, for example, tells the owner of a tunneled printer to
+calibrate what the SoC reads from FlashForge's files. **Settings > Read-only** lists them, one per line:
+
+| Line | What it covers |
+|---|---|
+| `[gcode_macro NAME]`, `[section]` | the whole macro or section, in any file |
+| any other text, as in the compare view | that line only, e.g. `pin: PA1` |
+
+`*` is anything, upper and lower case are the same. They get a light blue dot and do not count as differences. **View** shows the two sides,
+without copying or editing; in a section with a read-only line that line is skipped and the rest works as usual, without **Replace**.
+Only in tunneled mode. An empty list turns it off; **Restore defaults** puts back the one of `rules.json` (`read_only`).
+
 ## What it installs or checks
 
 The OpenCreator plugins work together, so installing or updating any of them checks that these are present on both

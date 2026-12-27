@@ -43,9 +43,9 @@ RAW = "https://raw.githubusercontent.com"
 BACKUP_DIR = "oc-cfg-sync-backup"
 MAX_BODY = 4 << 20
 MAX_FILES = 512
-KEYS = ("repo", "ref", "subdir", "moonraker", "apikey", "ignore", "override", "paths")
+KEYS = ("repo", "ref", "subdir", "moonraker", "apikey", "ignore", "override", "paths", "readonly")
 DEFAULTS = {"repo": "FlashForge-C5-Modding-Group/opencreator-fs", "ref": "main", "subdir": "fs/usr/data/config", "moonraker": "",
-            "apikey": "", "ignore": "", "override": "my-printer.cfg", "paths": ""}
+            "apikey": "", "ignore": "", "override": "my-printer.cfg", "paths": "", "readonly": ""}
 MASK = "********"
 SAFE = re.compile(r"[A-Za-z0-9._+/-]{1,300}")
 
