@@ -1,0 +1,25 @@
+{
+  "id": "oc-tunneled-cfg-sync",
+  "name": "OC Tunneled Config Sync",
+  "version": "1.0.0",
+  "description": "OpenCreator Config Sync for the SBC: compares its Klipper config with the SoC config of OpenCreator, by sections and macros, and aligns it only after confirmation, with backups. In SoC mode it does the same with the config of the printer. In Python, nothing runs on the printer. Page on port 8791.",
+  "author": "pappicio",
+  "homepage": "https://github.com/pappicio/oc-tunneled-cfg-sync",
+  "requires": {
+    "models": ["Creator5", "Creator5Pro"],
+    "modes": ["sbc"]
+  },
+  "open_link": "http://opencreatorsbc.local:8791/",
+  "startup": [
+    {
+      "name": "cfg-sync",
+      "exec": "scripts/start.sh",
+      "type": "service"
+    }
+  ],
+  "scripts": {
+    "install": "scripts/install.sh",
+    "update": "scripts/update.sh",
+    "uninstall": "scripts/uninstall.sh"
+  }
+}
