@@ -62,7 +62,8 @@ def safe_rel(p):
 
 
 def hidden(p):
-    return p.startswith(".") or "/." in p
+    # api-server/ (printer) and mode-monitor/ (SBC): sections of the plugins, never the same on the two machines
+    return p.startswith((".", "api-server/", "mode-monitor/")) or "/." in p
 
 
 def request(url, method="GET", data=None, headers=None, timeout=30):
