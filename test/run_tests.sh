@@ -8,6 +8,8 @@ set -eu
 T="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 P="$(dirname "$T")"
 W="$T/work"
+# the command of the API Server: its repository next to this one, or OC_CONFIG_COMMAND
+CMD="${OC_CONFIG_COMMAND:-$P/../api-server/bridge/oc-config}"
 PORT_UI=18791 PORT_MR=17125 PORT_API=17200
 rm -rf "$W"
 mkdir -p "$W"
@@ -64,7 +66,7 @@ PIDS=""
 python3 -W ignore "$T/fake_moonraker.py" "$W/sbcroot" $PORT_MR > "$W/moonraker.log" 2>&1 & PIDS="$PIDS $!"
 # SoC mode target: the Creator's own config (here: the repo config with a few local changes)
 PORT_SOC=17126
-cp -a fs/fs/usr/data/config socroot
+mkdir -p socbase/klipper && cp -a fs/fs/usr/data/config socbase/klipper/config && ln -s socbase/klipper/config socroot
 python3 - socroot/printer.cfg <<'PY'
 import sys
 p = sys.argv[1]; s = open(p).read()
@@ -75,10 +77,11 @@ python3 -W ignore "$T/fake_moonraker.py" "$W/socroot" $PORT_SOC > "$W/moonraker-
 # the tunnel marker: executable = tunneled (as oc-plugin decides)
 printf '#!/bin/sh\n' > "$W/tunneled.sh" && chmod 755 "$W/tunneled.sh"
 PORT_MODE=17127
-python3 -W ignore "$T/fake_api.py" "$W/tunneled.sh" $PORT_MODE & PIDS="$PIDS $!"
+python3 -W ignore "$T/fake_api.py" "$W/tunneled.sh" $PORT_MODE "$W/socbase" "$CMD" & PIDS="$PIDS $!"
 sleep 1
 OC_GITHUB_API=http://127.0.0.1:$PORT_API OC_OWN_MOONRAKER=http://127.0.0.1:$PORT_MR OC_PRINTER_HOST=127.0.0.1 \
 OC_PRINTER_API_PORT=$PORT_MODE OC_PRINTER_MOONRAKER_PORT=$PORT_SOC \
+OC_OWN_CONFIG="$W/sbcroot" \
     python3 -B "$P/app/cfg_sync.py" --data-dir "$W/data" --port $PORT_UI > "$W/daemon.log" 2>&1 & PIDS="$PIDS $!"
 sleep 2
 
@@ -86,4 +89,5 @@ echo ">>> tests"
 python3 "$T/test_api.py" "http://127.0.0.1:$PORT_UI" "$W/sbcroot"
 python3 "$T/test_ui.py" "http://127.0.0.1:$PORT_UI" "$W"
 python3 "$T/test_soc.py" "http://127.0.0.1:$PORT_UI" "$W"
+python3 "$T/test_sides.py" "http://127.0.0.1:$PORT_UI" "$W"
 echo ">>> ALL TESTS PASSED"
