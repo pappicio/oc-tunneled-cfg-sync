@@ -49,8 +49,8 @@ try:
         pg.wait_for_timeout(800)
         check("badge says SoC", "runs on the SoC" in pg.inner_text("#mode") and pg.input_value("#selL") == "repo" and pg.input_value("#selR") == "soc")
         hdr = pg.inner_text("header")
-        check("Check diff right before Check config",
-              pg.evaluate("document.querySelector('#bCheck').nextElementSibling.id") == "bCheckCfg")
+        check("Compare Calibrations after Check diff, hidden with the repo",
+              pg.evaluate("document.querySelector('#bCheck').nextElementSibling.id") == "bCalib" and not pg.is_visible("#bCalib"))
         check("header talks of the SoC", "SoC:" in pg.inner_text("#info") and "SBC" not in pg.inner_text("#info"))
         files = pg.inner_text("#files")
         check("own file listed", "my-soc.cfg" in files)

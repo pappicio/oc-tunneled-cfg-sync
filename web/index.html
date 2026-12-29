@@ -119,6 +119,7 @@ tr.shead td{padding-top:16px;color:var(--accent);font-weight:600}
   <div class="info" id="info"></div>
   <button class="primary" id="bSaveAll" hidden>Save all</button>
   <button class="primary" id="bCheck">Check diff</button>
+  <button id="bCalib" title="Opens printer.cfg at its calibrations (SAVE_CONFIG)" hidden>Compare Calibrations</button>
   <button id="bCheckCfg">Check config</button>
   <button id="bBackups">Backups</button>
   <button id="bRestart">Restart Klipper</button>
@@ -265,6 +266,7 @@ function applySides(l, r) {
   const opt = (list, cur) => list.map(x => `<option value="${x}"${x === cur ? " selected" : ""}>${NAMES[x]}</option>`).join("");
   $("#selL").innerHTML = opt(["repo", "soc", "sbc"], LEFT);
   $("#selR").innerHTML = opt(["soc", "sbc"], RIGHT);
+  $("#bCalib").hidden = LEFT === "repo";
   $("#bSwap").disabled = LEFT === "repo";
   $("#bSwap").title = LEFT === "repo" ? "The repository is only read: it stays on the left" : "Left becomes right, right becomes left";
 }
@@ -642,7 +644,7 @@ function renderFile(rel) {
   });
   const cal = calibRows(rel);
   if (cal.length) {
-    html += `<tr class="shead"><td></td><td>Calibrations (SAVE_CONFIG)</td><td></td><td class="act">${cal.some(c => c.a && c.st !== "same") ? `<button id="bCalAll">Copy all to @R@...</button>` : ""}</td></tr>`;
+    html += `<tr class="shead" id="calib"><td></td><td>Calibrations (SAVE_CONFIG)</td><td></td><td class="act">${cal.some(c => c.a && c.st !== "same") ? `<button id="bCalAll">Copy all to @R@...</button>` : ""}</td></tr>`;
     cal.forEach((c, i) => {
       const [cls, txt] = ST[c.st];
       html += `<tr><td><span class="dot ${cls}"></span></td><td class="name">[${esc(c.header)}]</td><td class="st">${txt}</td><td class="act"><button data-cal="view" data-i="${i}">${c.a && c.b ? "Compare" : "View"}</button>${
@@ -1783,6 +1785,17 @@ $("#bCheck").onclick = () => loadAll(true);
 $("#optCmt").onchange = e => { OPT.ignoreCmt = e.target.checked; renderFiles(); if (CUR) renderFile(CUR); };
 $("#selL").onchange = e => { const l = e.target.value; changeSides(l, l === RIGHT ? (l === "soc" ? "sbc" : "soc") : RIGHT); };
 $("#selR").onchange = e => { const r = e.target.value; changeSides(r === LEFT ? (r === "soc" ? "sbc" : "soc") : LEFT, r); };
+$("#bCalib").onclick = async () => {
+  if (!Object.keys(FILES).length) await loadAll(true);
+  if (!calibRows("printer.cfg").length) {
+    const f = FILES["printer.cfg"];
+    await alertBox("Compare Calibrations", !f || f.left == null || f.work == null ? "printer.cfg is not on both sides: press Check diff." : "There are no saved calibrations (SAVE_CONFIG) on the two sides.");
+    return;
+  }
+  CUR = "printer.cfg"; OPEN = null; MERGE = null; EDIT = null;
+  renderFiles(); renderFile(CUR);
+  setTimeout(() => { const c = $("#calib"); if (c) c.scrollIntoView({ block: "start" }); }, 0);     // after the panel of the config check
+};
 $("#bSwap").onclick = () => changeSides(RIGHT, LEFT);
 $("#bRestart").onclick = async () => {
   if (RIGHT !== RUNS()) {

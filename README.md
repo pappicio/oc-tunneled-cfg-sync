@@ -43,7 +43,8 @@ read. A line whose path has no equivalent on the other machine is marked, and ne
 - **&larr; Copy file to ...** does the same the other way: it inverts the sides, then copies that file.
 
 **Calibrations.** Between SoC and SBC, `printer.cfg` also shows the `SAVE_CONFIG` block, one row for each section (`[extruder]`,
-`[probe]`, `[bed_mesh default]`...), and each one can be copied. Those of the repository are not of your printer: they are never copied.
+`[probe]`, `[bed_mesh default]`...), and each one can be copied. **Compare Calibrations**, after Check diff, goes
+straight there. Those of the repository are not of your printer: they are never copied.
 After saving calibrations on the machine that runs Klipper, restart Klipper at once: it still has the old values in memory, and a
 `SAVE_CONFIG` before the restart writes them back.
 
