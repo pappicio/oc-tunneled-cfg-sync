@@ -149,7 +149,7 @@ def request(url, method="GET", data=None, headers=None, timeout=30):
     """(status, body). Status 0: no answer."""
     r = urllib.request.Request(url, data=data, method=method, headers=headers or {})
     try:
-        with urllib.request.urlopen(r, timeout=timeout) as x:
+        with (oc_net.send if "/api/cmd/" in url else urllib.request.urlopen)(r, timeout=timeout) as x:
             return x.status, x.read(64 << 20)
     except urllib.error.HTTPError as e:
         return e.code, e.read(1 << 20)
