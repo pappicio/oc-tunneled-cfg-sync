@@ -1,7 +1,7 @@
 {
   "id": "oc-tunneled-cfg-sync",
   "name": "OC Tunneled Config Sync",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "OpenCreator Config Sync for the SBC: compares the Klipper configs of the OpenCreator repository, the printer and the SBC, two at a time and in both directions, by sections, macros and calibrations, and aligns them only after confirmation, with backups. In Python. Page on port 8791. Provided as is, without any warranty: the author accepts no liability of any kind for any damage. Whoever installs or uses it does so at their own risk and under their own full responsibility.",
   "author": "pappicio",
   "homepage": "https://github.com/pappicio/oc-tunneled-cfg-sync",
