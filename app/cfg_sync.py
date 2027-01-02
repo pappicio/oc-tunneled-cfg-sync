@@ -35,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app"))
 import net  # noqa: E402
+import oc_net  # noqa: E402
 
 log = logging.getLogger("oc-cfg-sync")
 OWN = (os.environ.get("OC_OWN_MOONRAKER") or "http://127.0.0.1:7125").rstrip("/")
